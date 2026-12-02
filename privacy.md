@@ -47,4 +47,4 @@ Pro 的購買和訂閱全部由 Apple 處理。開發者不會收到你的付款
 
 ## 八、聯絡我們
 
-有任何問題，請寫信到：**[bubbletea122@yahoo.com](mailto:bubbletea122@yahoo.com)**
+有任何問題，請寫信到：**[bubblemilktea122@yahoo.com](mailto:bubblemilktea122@yahoo.com)**

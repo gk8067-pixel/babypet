@@ -29,7 +29,7 @@ App 的「設定」→「字的大小」可以選「大」或「特大」。
 
 ## 聯絡我們
 
-有問題或建議，請寫信到：**[bubbletea122@yahoo.com](mailto:bubbletea122@yahoo.com)**
+有問題或建議，請寫信到：**[bubblemilktea122@yahoo.com](mailto:bubblemilktea122@yahoo.com)**
 
 請附上：iPhone 型號、iOS 版本、App 版本（在「設定」最下面），以及發生了什麼事。
 
