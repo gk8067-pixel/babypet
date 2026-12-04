@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  協尋 QR 名牌網頁（2.0）。別人掃描名牌上的 QR code 會打開這頁：
+  https://<網站>/tag#<名牌代碼>
+  publishable（anon）key 本來就是公開的；這頁只能呼叫 get_tag，看得到的只有飼主選擇公開的欄位。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Baby Pet 協尋名牌</title>
+<style>
+  :root { --bg:#fff8ef; --card:#fff; --ink:#3b2a1a; --mut:#8a7563; --acc:#e8833a; --line:#06c755; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:19px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 18px 40px; }
+  .card { background:var(--card); border-radius:20px; padding:24px 20px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+  h1 { font-size:28px; margin:0 0 6px; }
+  .sub { color:var(--mut); margin:0 0 18px; }
+  .note { background:#fff1e3; border-radius:12px; padding:12px 14px; margin:0 0 18px; white-space:pre-wrap; }
+  .who { margin:0 0 14px; }
+  a.btn { display:block; text-align:center; text-decoration:none; color:#fff; font-weight:700;
+          font-size:21px; padding:16px; border-radius:14px; margin:10px 0; }
+  .tel { background:var(--acc); }
+  .line { background:var(--line); }
+  .mut { color:var(--mut); font-size:15px; text-align:center; margin-top:22px; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card" id="loading"><p>讀取中…</p></div>
+
+  <div class="card hide" id="found">
+    <h1 id="title"></h1>
+    <p class="sub">謝謝你幫忙！請聯絡我的主人。</p>
+    <p class="note hide" id="note"></p>
+    <p class="who hide" id="who"></p>
+    <a class="btn tel hide" id="tel">打電話</a>
+    <a class="btn line hide" id="line">加 LINE</a>
+  </div>
+
+  <div class="card hide" id="off">
+    <h1>這個名牌已經停用</h1>
+    <p class="sub">主人已經關掉這個 QR 名牌。如果你撿到毛孩，可以聯絡附近的動物醫院或各縣市動物保護處。</p>
+  </div>
+
+  <p class="mut">Baby Pet 寵物日誌・協尋 QR 名牌</p>
+</main>
+<script>
+(async () => {
+  const URL = 'https://zgxuveanvtpevabglsdf.supabase.co', KEY = 'sb_publishable_cH3rtAHbizwoCqJVvnEgLg_JtlnoWhs';
+  const id = decodeURIComponent(location.hash.slice(1)).trim();
+  const $ = (x) => document.getElementById(x);
+  const show = (x) => { $('loading').classList.add('hide'); $(x).classList.remove('hide'); };
+  if (!/^[a-z0-9]{8,32}$/.test(id)) return show('off');
+  try {
+    const r = await fetch(URL + '/rest/v1/rpc/get_tag', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: id }),
+    });
+    const t = r.ok ? await r.json() : null;
+    if (!t || !t.active) return show('off');
+    $('title').textContent = '我是' + (t.petName || '毛孩');
+    if (t.note) { $('note').textContent = t.note; $('note').classList.remove('hide'); }
+    if (t.contactName) { $('who').textContent = '主人：' + t.contactName; $('who').classList.remove('hide'); }
+    const phone = (t.phone || '').replace(/[^\d+]/g, '');
+    if (phone) { $('tel').href = 'tel:' + phone; $('tel').textContent = '打電話 ' + t.phone; $('tel').classList.remove('hide'); }
+    if (t.lineId) {
+      $('line').href = 'https://line.me/ti/p/~' + encodeURIComponent(t.lineId);
+      $('line').textContent = '加 LINE（' + t.lineId + '）';
+      $('line').classList.remove('hide');
+    }
+    show('found');
+  } catch (e) {
+    $('loading').innerHTML = '<p>網路好像不太穩，請重新整理再試一次。</p>';
+  }
+})();
+</script>
+</body>
+</html>
